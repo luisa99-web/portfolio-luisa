@@ -656,47 +656,57 @@ html {
     }
 }
 
-/* ====== PRINT STYLES FOR EXPORTS (12/04/2026 req) ====== */
+/* ====== PRINT STYLES FOR EXPORTS ====== */
 @media print {
-    body {
-        background: #fff;
-        color: #000;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+    /* Forçar a impressão exata do dark mode, cores e gráficos */
+    html, body {
+        background-color: var(--bg-color) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        overflow: visible !important;
+        height: auto !important;
     }
-    * {
-        text-shadow: none !important;
-        box-shadow: none !important;
+
+    /* Remover animações e o efeito glass (backdrop-filter) que faz elementos gigantes sumirem no PDF (Bug do WebKit/Chrome) */
+    *, *::before, *::after {
+        animation: none !important;
         transition: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
-    .grid-overlay, .bg-shape, .print-btn, .header, .footer, .tech-graphic {
+
+    /* Ocultar o botão de impressão para não sair no PDF */
+    .print-btn {
         display: none !important;
     }
-    .slide {
-        min-height: auto;
-        padding: 0;
-        page-break-after: always;
-        margin-bottom: 2rem;
+
+    /* Deixar o header relativo ao topo e não fixo no meio da tela a cada folha */
+    .header {
+        position: absolute !important;
     }
-    .glass-card {
-        background: transparent !important;
-        border: 1px solid #ccc !important;
-        color: #000 !important;
+
+    /* Desativar flex/grid porque as quebras de página nativas do navegador excluem o conteúdo quando está em flex. 
+       Forçando display: block deixamos o navegador quebrar normalmente a cada folha. */
+    .slide, .home, .resume-row, .projects-container {
+        display: block !important;
+        min-height: auto !important;
+        height: auto !important;
     }
-    .about-text-container p, .home-content h3, .resume-content p, .resume-content .sub-text, .project-box p, .placeholder-text {
-        color: #333 !important;
+
+    /* Ajustar distâncias agora que estão empilhados (block) */
+    .home-content, .home-img, .resume-column, .project-box {
+        margin-bottom: 4rem !important;
+        display: block !important;
+        width: 100% !important;
     }
-    .home-content h1 span, .heading span {
-        color: #000 !important;
-        background: none !important;
-        -webkit-text-stroke: 0 !important;
+
+    /* Impedir caixas MENORES de cortarem ao meio, mas REMOVER de caixas GIGANTES para permitir fluidez nas folhas */
+    .resume-content, .project-box, .skill-group, .glass-card {
+        page-break-inside: avoid;
     }
-    .skill-bar {
-        background: #eee !important;
-        border: 1px solid #ccc !important;
+
+    .tech-graphic {
+        transform: scale(0.8) !important;
+        transform-origin: center !important;
     }
-    .skill-bar span {
-        background: #666 !important;
-    }
-    html { font-size: 62.5%; }
 }
